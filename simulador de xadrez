@@ -1,0 +1,153 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#define N 8 // Tamanho do tabuleiro 8x8
+
+/* ===========================================================
+   Funções auxiliares
+   ===========================================================*/
+
+// Converte coordenadas numéricas para notação de xadrez (a1, e4 etc.)
+void posicao(int x, int y, char *saida) {
+    saida[0] = 'a' + x;
+    saida[1] = '1' + y;
+    saida[2] = '\0';
+}
+
+// Verifica se a posição está dentro do tabuleiro
+int dentro_do_tabuleiro(int x, int y) {
+    return x >= 0 && x < N && y >= 0 && y < N;
+}
+
+/* ===========================================================
+   OBJETIVO 1️⃣:
+   Aplicar estruturas de repetição simples (for, while, do-while)
+   ===========================================================*/
+
+// TORRE: usa FOR + WHILE
+// A torre se move em linhas e colunas (horizontal e vertical)
+void torre(int sx, int sy) {
+    printf("\n--- Movimentos da TORRE ---\n");
+    int dx[] = {1, -1, 0, 0};
+    int dy[] = {0, 0, 1, -1};
+
+    for (int dir = 0; dir < 4; dir++) { // repete as 4 direções
+        int x = sx + dx[dir], y = sy + dy[dir];
+        while (dentro_do_tabuleiro(x, y)) { // percorre até o fim do tabuleiro
+            char p[3];
+            posicao(x, y, p);
+            printf("%s ", p);
+            x += dx[dir];
+            y += dy[dir];
+        }
+    }
+    printf("\n");
+}
+
+// BISPO: usa DO-WHILE
+// O bispo anda apenas nas diagonais
+void bispo(int sx, int sy) {
+    printf("\n--- Movimentos do BISPO ---\n");
+    int dx[] = {1, 1, -1, -1};
+    int dy[] = {1, -1, 1, -1};
+
+    for (int dir = 0; dir < 4; dir++) {
+        int x = sx + dx[dir];
+        int y = sy + dy[dir];
+        if (!dentro_do_tabuleiro(x, y)) continue;
+
+        // Garante que o movimento execute pelo menos uma vez
+        do {
+            char p[3];
+            posicao(x, y, p);
+            printf("%s ", p);
+            x += dx[dir];
+            y += dy[dir];
+        } while (dentro_do_tabuleiro(x, y));
+    }
+    printf("\n");
+}
+
+/* ===========================================================
+   OBJETIVO 2️⃣:
+   Aplicar loops aninhados (movimento em "L" do cavalo)
+   ===========================================================*/
+
+// CAVALO: movimento em "L" (2 casas em uma direção e 1 na outra)
+void cavalo(int sx, int sy) {
+    printf("\n--- Movimentos do CAVALO ---\n");
+    int delta[] = {1, 2, -1, -2};
+
+    // Dois loops for aninhados para gerar combinações de movimentos
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            int dx = delta[i];
+            int dy = delta[j];
+            int adx = dx < 0 ? -dx : dx;
+            int ady = dy < 0 ? -dy : dy;
+
+            // Condição do movimento em "L"
+            if (adx != ady && adx + ady == 3) {
+                int nx = sx + dx, ny = sy + dy;
+                if (dentro_do_tabuleiro(nx, ny)) {
+                    char p[3];
+                    posicao(nx, ny, p);
+                    printf("%s ", p);
+                }
+            }
+        }
+    }
+    printf("\n");
+}
+
+/* ===========================================================
+   OBJETIVO 3️⃣:
+   Aplicar recursividade e múltiplas condições (Rainha)
+   ===========================================================*/
+
+// Função recursiva que move a peça casa por casa até sair do tabuleiro
+void mover_recursivo(int x, int y, int dx, int dy) {
+    if (!dentro_do_tabuleiro(x, y)) return;
+
+    char p[3];
+    posicao(x, y, p);
+    printf("%s ", p);
+
+    // Continua recursivamente enquanto estiver dentro do tabuleiro
+    if (dx != 0 || dy != 0) {
+        mover_recursivo(x + dx, y + dy, dx, dy);
+    }
+}
+
+// RAINHA: combina movimentos da torre e do bispo
+void rainha(int sx, int sy) {
+    printf("\n--- Movimentos da RAINHA ---\n");
+    int dx[] = {1, -1, 0, 0, 1, 1, -1, -1};
+    int dy[] = {0, 0, 1, -1, 1, -1, 1, -1};
+
+    for (int dir = 0; dir < 8; dir++) {
+        mover_recursivo(sx + dx[dir], sy + dy[dir], dx[dir], dy[dir]);
+    }
+    printf("\n");
+}
+
+/* ===========================================================
+   FUNÇÃO PRINCIPAL
+   ===========================================================*/
+
+int main() {
+    int sx = 4; // posição inicial 'e' = 4
+    int sy = 3; // linha '4' = 3
+
+    printf("=== SIMULADOR DE MOVIMENTOS DE XADREZ ===\n");
+    printf("Posição inicial: e4\n");
+
+    // Chamadas das funções que demonstram os objetivos
+    torre(sx, sy);   // for + while
+    bispo(sx, sy);   // do-while
+    rainha(sx, sy);  // recursividade + múltiplas condições
+    cavalo(sx, sy);  // loops aninhados
+
+    printf("\nSimulação concluída!\n");
+    return 0;
+}
